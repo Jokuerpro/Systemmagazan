@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>النظام المتكامل لإدارة محلات الجوالات - MobileHub Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #17a2b8;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            grid-template-rows: 70px 1fr;
+            grid-template-areas: 
+                "sidebar header"
+                "sidebar main";
+            min-height: 100vh;
+        }
+
+        /* Header Styles */
+        .header {
+            grid-area: header;
+            background: white;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            z-index: 100;
+        }
+
+        .search-bar {
+            display: flex;
+            align-items: center;
+            background: var(--light);
+            border-radius: 25px;
+            padding: 0.5rem 1rem;
+            width: 400px;
+        }
+
+        .search-bar input {
+            border: none;
+            background: none;
+            outline: none;
+            width: 100%;
+            padding: 0.5rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            grid-area: sidebar;
+            background: var(--primary);
+            color: white;
+            padding: 2rem 0;
+            overflow-y: auto;
+        }
+
+        .logo {
+            text-align: center;
+            padding: 0 1rem 2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            color: var(--secondary);
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 2rem 0;
+        }
+
+        .nav-item {
+            padding: 1rem 2rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border-right: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255,255,255,0.1);
+            border-right: 3px solid var(--secondary);
+        }
+
+        /* Main Content */
+        .main-content {
+            grid-area: main;
+            padding: 2rem;
+            background: #f8f9fa;
+            overflow-y: auto;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-info p {
+            color: #666;
+        }
+
+        /* Content Sections */
+        .content-section {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: var(--light);
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary { background: var(--secondary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-danger { background: var(--accent); color: white; }
+        .btn-info { background: var(--info); color: white; }
+
+        .btn-sm { padding: 0.3rem 0.7rem; font-size: 0.8rem; }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.7rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #eee;
+            margin-bottom: 1rem;
+        }
+
+        .tab {
+            padding: 1rem 2rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+        }
+
+        .tab.active {
+            border-bottom: 3px solid var(--secondary);
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Charts */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 1rem 0;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 0.3rem 0.7rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .status-badge.success { background: #d4edda; color: #155724; }
+        .status-badge.danger { background: #f8d7da; color: #721c24; }
+        .status-badge.warning { background: #fff3cd; color: #856404; }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .action-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .action-card i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                grid-template-areas: 
+                    "header"
+                    "main";
+            }
+            .sidebar { display: none; }
+            .search-bar { width: 200px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="ابحث عن منتج أو عميل أو مورد...">
+            </div>
+            <div class="user-info">
+                <div class="notifications">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <div class="user-avatar">مدير</div>
+                <span>أحمد محمد</span>
+            </div>
+        </header>
+
+        <nav class="sidebar">
+            <div class="logo">
+                <h1><i class="fas fa-mobile-alt"></i> MobileHub Pro</h1>
+                <p>النظام المتكامل للإدارة</p>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-tab="dashboard"><i class="fas fa-home"></i>لوحة التحكم</li>
+                <li class="nav-item" data-tab="products"><i class="fas fa-box"></i>إدارة المنتجات</li>
+                <li class="nav-item" data-tab="sales"><i class="fas fa-shopping-cart"></i>نظام المبيعات</li>
+                <li class="nav-item" data-tab="suppliers"><i class="fas fa-truck"></i>إدارة الموردين</li>
+                <li class="nav-item" data-tab="customers"><i class="fas fa-users"></i>إدارة العملاء</li>
+                <li class="nav-item" data-tab="inventory"><i class="fas fa-warehouse"></i>المخزون والشراء</li>
+                <li class="nav-item" data-tab="reports"><i class="fas fa-chart-bar"></i>التقارير والإحصائيات</li>
+                <li class="nav-item" data-tab="settings"><i class="fas fa-cog"></i>الإعدادات</li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="action-card" onclick="openModal('addProductModal')">
+                    <i class="fas fa-plus-circle"></i>
+                    <h3>إضافة منتج جديد</h3>
+                    <p>إضافة منتج إلى المخزون</p>
+                </div>
+                <div class="action-card" onclick="openModal('addSaleModal')">
+                    <i class="fas fa-cash-register"></i>
+                    <h3>عملية بيع جديدة</h3>
+                    <p>تسجيل عملية بيع</p>
+                </div>
+                <div class="action-card" onclick="openModal('addSupplierModal')">
+                    <i class="fas fa-user-plus"></i>
+                    <h3>إضافة مورد جديد</h3>
+                    <p>إضافة مورد إلى النظام</p>
+                </div>
+                <div class="action-card" onclick="openModal('purchaseModal')">
+                    <i class="fas fa-shopping-bag"></i>
+                    <h3>شراء من المورد</h3>
+                    <p>تسجيل شراء جديد</p>
+                </div>
+            </div>
+
+            <!-- Dashboard Tab -->
+            <div id="dashboard" class="tab-content active">
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: var(--secondary);">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalSales">٠</h3>
+                            <p>إجمالي المبيعات</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: var(--success);">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalProducts">٠</h3>
+                            <p>المنتجات في المخزون</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: var(--warning);">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalCustomers">٠</h3>
+                            <p>إجمالي العملاء</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: var(--accent);">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalRevenue">٠ ر.س</h3>
+                            <p>إجمالي الإيرادات</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-section">
+                    <h3>أحدث المبيعات</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>رقم الفاتورة</th>
+                                    <th>العميل</th>
+                                    <th>المبلغ</th>
+                                    <th>التاريخ</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentSalesTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Management Tab -->
+            <div id="products" class="tab-content">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2>إدارة المنتجات</h2>
+                        <button class="btn btn-primary" onclick="openModal('addProductModal')">
+                            <i class="fas fa-plus"></i> إضافة منتج جديد
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>الكود</th>
+                                    <th>الصورة</th>
+                                    <th>اسم المنتج</th>
+                                    <th>الفئة</th>
+                                    <th>سعر الشراء</th>
+                                    <th>سعر البيع</th>
+                                    <th>المخزون</th>
+                                    <th>الحالة</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Suppliers Management Tab -->
+            <div id="suppliers" class="tab-content">
+                <div class="content-section">
+                    <div class="section-header">
+                        <h2>إدارة الموردين</h2>
+                        <button class="btn btn-primary" onclick="openModal('addSupplierModal')">
+                            <i class="fas fa-plus"></i> إضافة مورد جديد
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>الكود</th>
+                                    <th>اسم المورد</th>
+                                    <th>رقم الهاتف</th>
+                                    <th>البريد الإلكتروني</th>
+                                    <th>المنتجات الموردة</th>
+                                    <th>آخر عملية شراء</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="suppliersTable">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add more tabs for other functionalities -->
+        </main>
+    </div>
+
+    <!-- Modals for different operations -->
+    <div id="addProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة منتج جديد</h3>
+                <button class="close" onclick="closeModal('addProductModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addProductForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>اسم المنتج</label>
+                            <input type="text" class="form-control" id="productName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>الفئة</label>
+                            <select class="form-control" id="productCategory" required>
+                                <option value="">اختر الفئة</option>
+                                <option value="mobile">جوالات</option>
+                                <option value="accessory">إكسسوارات</option>
+                                <option value="tablet">تابلت</option>
+                                <option value="repair">قطع غيار</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>سعر الشراء</label>
+                            <input type="number" class="form-control" id="purchasePrice" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>سعر البيع</label>
+                            <input type="number" class="form-control" id="salePrice" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>الكمية الأولية</label>
+                            <input type="number" class="form-control" id="initialQuantity" required>
+                        </div>
+                        <div class="form-group">
+                            <label>الحد الأدنى للمخزون</label>
+                            <input type="number" class="form-control" id="minStock" required value="5">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>وصف المنتج</label>
+                        <textarea class="form-control" id="productDescription" rows="3"></textarea>
+                    </div>
+                    <div style="text-align: left; margin-top: 1rem;">
+                        <button type="submit" class="btn btn-success">حفظ المنتج</button>
+                        <button type="button" class="btn" onclick="closeModal('addProductModal')">إلغاء</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Supplier Modal -->
+    <div id="addSupplierModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة مورد جديد</h3>
+                <button class="close" onclick="closeModal('addSupplierModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addSupplierForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>اسم المورد</label>
+                            <input type="text" class="form-control" id="supplierName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>رقم الهاتف</label>
+                            <input type="tel" class="form-control" id="supplierPhone" required>
+                        </div>
+                        <div class="form-group">
+                            <label>البريد الإلكتروني</label>
+                            <input type="email" class="form-control" id="supplierEmail">
+                        </div>
+                        <div class="form-group">
+                            <label>العنوان</label>
+                            <input type="text" class="form-control" id="supplierAddress">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>ملاحظات</label>
+                        <textarea class="form-control" id="supplierNotes" rows="3"></textarea>
+                    </div>
+                    <div style="text-align: left; margin-top: 1rem;">
+                        <button type="submit" class="btn btn-success">حفظ المورد</button>
+                        <button type="button" class="btn" onclick="closeModal('addSupplierModal')">إلغاء</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Comprehensive Data Management System
+        class StoreManagementSystem {
+            constructor() {
+                this.products = JSON.parse(localStorage.getItem('products')) || [];
+                this.suppliers = JSON.parse(localStorage.getItem('suppliers')) || [];
+                this.sales = JSON.parse(localStorage.getItem('sales')) || [];
+                this.customers = JSON.parse(localStorage.getItem('customers')) || [];
+                this.purchases = JSON.parse(localStorage.getItem('purchases')) || [];
+                this.nextProductId = parseInt(localStorage.getItem('nextProductId')) || 1;
+                this.nextSupplierId = parseInt(localStorage.getItem('nextSupplierId')) || 1;
+                this.nextSaleId = parseInt(localStorage.getItem('nextSaleId')) || 1;
+            }
+
+            saveData() {
+                localStorage.setItem('products', JSON.stringify(this.products));
+                localStorage.setItem('suppliers', JSON.stringify(this.suppliers));
+                localStorage.setItem('sales', JSON.stringify(this.sales));
+                localStorage.setItem('customers', JSON.stringify(this.customers));
+                localStorage.setItem('purchases', JSON.stringify(this.purchases));
+                localStorage.setItem('nextProductId', this.nextProductId);
+                localStorage.setItem('nextSupplierId', this.nextSupplierId);
+                localStorage.setItem('nextSaleId', this.nextSaleId);
+            }
+
+            addProduct(productData) {
+                const product = {
+                    id: this.nextProductId++,
+                    code: 'PRD-' + String(this.nextProductId).padStart(4, '0'),
+                    ...productData,
+                    createdAt: new Date().toISOString(),
+                    totalSold: 0
+                };
+                this.products.push(product);
+                this.saveData();
+                return product;
+            }
+
+            addSupplier(supplierData) {
+                const supplier = {
+                    id: this.nextSupplierId++,
+                    code: 'SUP-' + String(this.nextSupplierId).padStart(4, '0'),
+                    ...supplierData,
+                    createdAt: new Date().toISOString(),
+                    totalPurchases: 0
+                };
+                this.suppliers.push(supplier);
+                this.saveData();
+                return supplier;
+            }
+
+            addSale(saleData) {
+                const sale = {
+                    id: this.nextSaleId++,
+                    invoiceNumber: 'INV-' + String(this.nextSaleId).padStart(4, '0'),
+                    ...saleData,
+                    date: new Date().toISOString().split('T')[0],
+                    status: 'مكتمل'
+                };
+                this.sales.push(sale);
+                
+                // Update product quantities
+                saleData.items.forEach(item => {
+                    const product = this.products.find(p => p.id === item.productId);
+                    if (product) {
+                        product.stock -= item.quantity;
+                        product.totalSold += item.quantity;
+                    }
+                });
+
+                this.saveData();
+                return sale;
+            }
+
+            deleteProduct(productId) {
+                this.products = this.products.filter(p => p.id !== productId);
+                this.saveData();
+            }
+
+            updateProduct(productId, updateData) {
+                const productIndex = this.products.findIndex(p => p.id === productId);
+                if (productIndex !== -1) {
+                    this.products[productIndex] = { ...this.products[productIndex], ...updateData };
+                    this.saveData();
+                }
+            }
+
+            getDashboardStats() {
+                const totalSales = this.sales.reduce((sum, sale) => sum + sale.totalAmount, 0);
+                const totalProducts = this.products.reduce((sum, product) => sum + product.stock, 0);
+                const totalCustomers = this.customers.length;
+                const totalRevenue = this.sales.reduce((sum, sale) => sum + sale.totalAmount, 0);
+
+                return {
+                    totalSales: this.sales.length,
+                    totalProducts: this.products.length,
+                    totalCustomers,
+                    totalRevenue,
+                    stockValue: totalProducts
+                };
+            }
+
+            getLowStockProducts() {
+                return this.products.filter(product => product.stock <= product.minStock);
+            }
+        }
+
+        // Initialize the system
+        const storeSystem = new StoreManagementSystem();
+
+        // DOM Management
+        function initializeApp() {
+            updateDashboard();
+            renderProductsTable();
+            renderSuppliersTable();
+            renderRecentSales();
+            setupEventListeners();
+        }
+
+        function updateDashboard() {
+            const stats = storeSystem.getDashboardStats();
+            
+            document.getElementById('totalSales').textContent = stats.totalSales;
+            document.getElementById('totalProducts').textContent = stats.totalProducts;
+            document.getElementById('totalCustomers').textContent = stats.totalCustomers;
+            document.getElementById('totalRevenue').textContent = stats.totalRevenue.toLocaleString() + ' ر.س';
+        }
+
+        function renderProductsTable() {
+            const tbody = document.getElementById('productsTable');
+            tbody.innerHTML = '';
+
+            storeSystem.products.forEach(product => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${product.code}</td>
+                    <td>${getProductIcon(product.category)}</td>
+                    <td>${product.name}</td>
+                    <td>${getCategoryName(product.category)}</td>
+                    <td>${product.purchasePrice} ر.س</td>
+                    <td>${product.salePrice} ر.س</td>
+                    <td>${product.stock}</td>
+                    <td>
+                        <span class="status-badge ${product.stock > product.minStock ? 'success' : product.stock > 0 ? 'warning' : 'danger'}">
+                            ${product.stock > product.minStock ? 'متوفر' : product.stock > 0 ? 'منخفض' : 'غير متوفر'}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-warning" onclick="editProduct(${product.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteProduct(${product.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        <button class="btn btn-sm btn-info" onclick="viewProductHistory(${product.id})">
+                            <i class="fas fa-history"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function renderSuppliersTable() {
+            const tbody = document.getElementById('suppliersTable');
+            tbody.innerHTML = '';
+
+            storeSystem.suppliers.forEach(supplier => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${supplier.code}</td>
+                    <td>${supplier.name}</td>
+                    <td>${supplier.phone}</td>
+                    <td>${supplier.email || '-'}</td>
+                    <td>${getSupplierProductsCount(supplier.id)}</td>
+                    <td>${getLastPurchaseDate(supplier.id)}</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning" onclick="editSupplier(${supplier.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-info" onclick="viewSupplierDetails(${supplier.id})">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function renderRecentSales() {
+            const tbody = document.getElementById('recentSalesTable');
+            tbody.innerHTML = '';
+
+            const recentSales = storeSystem.sales.slice(-5).reverse();
+            
+            recentSales.forEach(sale => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${sale.invoiceNumber}</td>
+                    <td>${sale.customerName}</td>
+                    <td>${sale.totalAmount} ر.س</td>
+                    <td>${sale.date}</td>
+                    <td><span class="status-badge success">${sale.status}</span></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function getProductIcon(category) {
+            const icons = {
+                'mobile': '📱',
+                'accessory': '🎧',
+                'tablet': '📟',
+                'repair': '🔧'
+            };
+            return icons[category] || '📦';
+        }
+
+        function getCategoryName(category) {
+            const categories = {
+                'mobile': 'جوالات',
+                'accessory': 'إكسسوارات',
+                'tablet': 'تابلت',
+                'repair': 'قطع غيار'
+            };
+            return categories[category] || category;
+        }
+
+        function getSupplierProductsCount(supplierId) {
+            // This would typically count products from this supplier
+            return Math.floor(Math.random() * 15) + 1; // Mock data
+        }
+
+        function getLastPurchaseDate(supplierId) {
+            // This would get the last purchase date from this supplier
+            const dates = ['2024-01-15', '2024-01-10', '2024-01-05'];
+            return dates[Math.floor(Math.random() * dates.length)];
+        }
+
+        // Event Handlers
+        function setupEventListeners() {
+            // Navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const tabName = this.getAttribute('data-tab');
+                    switchTab(tabName);
+                    
+                    document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // Forms
+            document.getElementById('addProductForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addNewProduct();
+            });
+
+            document.getElementById('addSupplierForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addNewSupplier();
+            });
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function addNewProduct() {
+            const productData = {
+                name: document.getElementById('productName').value,
+                category: document.getElementById('productCategory').value,
+                purchasePrice: parseFloat(document.getElementById('purchasePrice').value),
+                salePrice: parseFloat(document.getElementById('salePrice').value),
+                stock: parseInt(document.getElementById('initialQuantity').value),
+                minStock: parseInt(document.getElementById('minStock').value),
+                description: document.getElementById('productDescription').value
+            };
+
+            storeSystem.addProduct(productData);
+            renderProductsTable();
+            updateDashboard();
+            closeModal('addProductModal');
+            document.getElementById('addProductForm').reset();
+            
+            showNotification('تم إضافة المنتج بنجاح!', 'success');
+        }
+
+        function addNewSupplier() {
+            const supplierData = {
+                name: document.getElementById('supplierName').value,
+                phone: document.getElementById('supplierPhone').value,
+                email: document.getElementById('supplierEmail').value,
+                address: document.getElementById('supplierAddress').value,
+                notes: document.getElementById('supplierNotes').value
+            };
+
+            storeSystem.addSupplier(supplierData);
+            renderSuppliersTable();
+            closeModal('addSupplierModal');
+            document.getElementById('addSupplierForm').reset();
+            
+            showNotification('تم إضافة المورد بنجاح!', 'success');
+        }
+
+        function deleteProduct(productId) {
+            if (confirm('هل أنت متأكد من حذف هذا المنتج؟')) {
+                storeSystem.deleteProduct(productId);
+                renderProductsTable();
+                updateDashboard();
+                showNotification('تم حذف المنتج بنجاح!', 'success');
+            }
+        }
+
+        function editProduct(productId) {
+            const product = storeSystem.products.find(p => p.id === productId);
+            if (product) {
+                // Populate form with product data
+                document.getElementById('productName').value = product.name;
+                document.getElementById('productCategory').value = product.category;
+                document.getElementById('purchasePrice').value = product.purchasePrice;
+                document.getElementById('salePrice').value = product.salePrice;
+                document.getElementById('initialQuantity').value = product.stock;
+                document.getElementById('minStock').value = product.minStock;
+                document.getElementById('productDescription').value = product.description || '';
+                
+                openModal('addProductModal');
+                // Change form to edit mode
+                document.querySelector('#addProductModal .modal-header h3').textContent = 'تعديل المنتج';
+            }
+        }
+
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: ${type === 'success' ? '#27ae60' : '#e74c3c'};
+                color: white;
+                padding: 1rem 2rem;
+                border-radius: 5px;
+                z-index: 10000;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Initialize the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            
+            // Close modal when clicking outside
+            window.onclick = function(event) {
+                const modals = document.getElementsByClassName('modal');
+                for (let modal of modals) {
+                    if (event.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                }
+            }
+        });
+
+        // Add sample data if empty
+        if (storeSystem.products.length === 0) {
+            // Add sample products
+            storeSystem.addProduct({
+                name: "سامسونج جلاكسي S23",
+                category: "mobile",
+                purchasePrice: 3200,
+                salePrice: 3499,
+                stock: 15,
+                minStock: 3,
+                description: "هاتف سامسونج الرائد بشاشة 6.1 بوصة"
+            });
+
+            storeSystem.addProduct({
+                name: "أيفون 14 برو",
+                category: "mobile",
+                purchasePrice: 4500,
+                salePrice: 4899,
+                stock: 8,
+                minStock: 2,
+                description: "هاتف أبل الرائد بشريحة A16"
+            });
+
+            storeSystem.addProduct({
+                name: "غطاء واقي لأيفون",
+                category: "accessory",
+                purchasePrice: 45,
+                salePrice: 89,
+                stock: 45,
+                minStock: 10,
+                description: "غطاء سيليكون واقي مع حماية الشاشة"
+            });
+
+            // Add sample supplier
+            storeSystem.addSupplier({
+                name: "شركة التقنية المتطورة",
+                phone: "0551234567",
+                email: "info@tech-advanced.com",
+                address: "الرياض - حي العليا",
+                notes: "مورد رئيسي للجوالات"
+            });
+
+            // Add sample sale
+            storeSystem.addSale({
+                customerName: "محمد أحمد",
+                items: [
+                    { productId: 1, quantity: 1, price: 3499 }
+                ],
+                totalAmount: 3499
+            });
+        }
+    </script>
+</body>
+</html>
